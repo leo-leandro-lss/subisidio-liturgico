@@ -31,7 +31,20 @@ const TEMPOS_LITURGICOS = {
   }
 };
 
-const ARQUIVOS_RECENTES = [];
+const ARQUIVOS_RECENTES = [
+  {
+    "id": 3,
+    "titulo": "Tempo do Advento — Cantos de Preparação e Esperança",
+    "subtitulo": "Repertório próprio para os quatro domingos do Advento, com aclamações e refrões meditativos.",
+    "tempo": "advento",
+    "tipo": "Caderno Cifrado",
+    "data": "02 Dez 2026",
+    "tamanho": "",
+    "tom": "Mi Menor (Em)",
+    "arquivoUrl": "",
+    "destaque": false
+  }
+];
 
 const AVISOS_ARTIGOS = [
   {
