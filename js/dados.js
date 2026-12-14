@@ -33,14 +33,4 @@ const TEMPOS_LITURGICOS = {
 
 const ARQUIVOS_RECENTES = [];
 
-const AVISOS_ARTIGOS = [
-  {
-    "id": 102,
-    "categoria": "Formação Litúrgica",
-    "titulo": "Orientações sobre os Cantos Próprios de Cada Tempo",
-    "resumo": "Como escolher com fidelidade litúrgica os cantos da celebração respeitando o espírito de cada tempo da Igreja.",
-    "conteudo": "A música litúrgica não é mero adorno da celebração, mas parte integrante da ação sagrada. Ao preparar o repertório dominical, observe sempre as antífonas do Missal e o caráter próprio do tempo litúrgico.",
-    "data": "08 Dez 2026",
-    "autor": "Ministério de Música"
-  }
-];
+const AVISOS_ARTIGOS = [];
