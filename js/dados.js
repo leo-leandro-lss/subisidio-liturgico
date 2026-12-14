@@ -31,31 +31,9 @@ const TEMPOS_LITURGICOS = {
   }
 };
 
-const ARQUIVOS_RECENTES = [
-  {
-    "id": 3,
-    "titulo": "Tempo do Advento — Cantos de Preparação e Esperança",
-    "subtitulo": "Repertório próprio para os quatro domingos do Advento, com aclamações e refrões meditativos.",
-    "tempo": "advento",
-    "tipo": "Caderno Cifrado",
-    "data": "02 Dez 2026",
-    "tamanho": "",
-    "tom": "Mi Menor (Em)",
-    "arquivoUrl": "",
-    "destaque": false
-  }
-];
+const ARQUIVOS_RECENTES = [];
 
 const AVISOS_ARTIGOS = [
-  {
-    "id": 101,
-    "categoria": "Aviso do Ministério",
-    "titulo": "Ensaio Geral para a Festa de São Sebastião",
-    "resumo": "Convidamos todos os salmistas, instrumentistas e equipes de canto para o ensaio preparatório na Igreja Matriz.",
-    "conteudo": "Convidamos todos os salmistas, instrumentistas e equipes de canto da Paróquia de São Sebastião para o ensaio geral do repertório da Novena e Solenidade do nosso Padroeiro. Tragam seus cadernos cifrados.",
-    "data": "14 Dez 2026",
-    "autor": "Coordenação de Música"
-  },
   {
     "id": 102,
     "categoria": "Formação Litúrgica",
