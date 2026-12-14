@@ -31,32 +31,7 @@ const TEMPOS_LITURGICOS = {
   }
 };
 
-const ARQUIVOS_RECENTES = [
-  {
-    "id": 2,
-    "titulo": "Domingo do Tempo Comum — Folha de Canto Completa",
-    "subtitulo": "Sugestões litúrgicas para Entrada, Ato Penitencial, Salmo Responsorial, Ofertório e Comunhão.",
-    "tempo": "comum",
-    "tipo": "Folha + Cifras",
-    "data": "10 Dez 2026",
-    "tamanho": "",
-    "tom": "Sol Maior (G)",
-    "arquivoUrl": "",
-    "destaque": true
-  },
-  {
-    "id": 3,
-    "titulo": "Tempo do Advento — Cantos de Preparação e Esperança",
-    "subtitulo": "Repertório próprio para os quatro domingos do Advento, com aclamações e refrões meditativos.",
-    "tempo": "advento",
-    "tipo": "Caderno Cifrado",
-    "data": "02 Dez 2026",
-    "tamanho": "",
-    "tom": "Mi Menor (Em)",
-    "arquivoUrl": "",
-    "destaque": false
-  }
-];
+const ARQUIVOS_RECENTES = [];
 
 const AVISOS_ARTIGOS = [
   {
