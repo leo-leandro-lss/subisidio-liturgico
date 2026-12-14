@@ -3,6 +3,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const AVISOS_STORAGE_KEY = 'subsidio_sao_sebastiao_avisos_v1';
   const SESSION_KEY = 'subsidio_sao_sebastiao_adm_logado';
   const SESSION_USER_KEY = 'subsidio_sao_sebastiao_adm_usuario';
+  const GITHUB_TOKEN_KEY = 'subsidio_sao_sebastiao_gh_token';
+
+  // Configuração do Repositório GitHub
+  const GITHUB_OWNER = 'leo-leandro-lss';
+  const GITHUB_REPO = 'subisidio-liturgico';
+  const GITHUB_BRANCH = 'main';
+  const GITHUB_DADOS_PATH = 'js/dados.js';
 
   // Credenciais do ADM (usuário + assinatura da senha)
   const ADM_USUARIO = 'leandroadm';
@@ -114,28 +121,33 @@ document.addEventListener('DOMContentLoaded', () => {
     atualizarEstadoCampoTom();
   }
 
+  // Nas páginas públicas, usa sempre os dados oficiais do js/dados.js
   function carregarArquivos() {
-    try {
-      const salvo = localStorage.getItem(STORAGE_KEY);
-      if (salvo) {
-        const parsed = JSON.parse(salvo);
-        if (Array.isArray(parsed)) return parsed;
+    if (isAdminPage) {
+      try {
+        const salvo = localStorage.getItem(STORAGE_KEY);
+        if (salvo) {
+          const parsed = JSON.parse(salvo);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (err) {
+        console.warn('Não foi possível ler subsídios do localStorage.', err);
       }
-    } catch (err) {
-      console.warn('Não foi possível ler subsídios do localStorage.', err);
     }
     return Array.isArray(ARQUIVOS_RECENTES) ? [...ARQUIVOS_RECENTES] : [];
   }
 
   function carregarAvisos() {
-    try {
-      const salvo = localStorage.getItem(AVISOS_STORAGE_KEY);
-      if (salvo) {
-        const parsed = JSON.parse(salvo);
-        if (Array.isArray(parsed)) return parsed;
+    if (isAdminPage) {
+      try {
+        const salvo = localStorage.getItem(AVISOS_STORAGE_KEY);
+        if (salvo) {
+          const parsed = JSON.parse(salvo);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (err) {
+        console.warn('Não foi possível ler avisos do localStorage.', err);
       }
-    } catch (err) {
-      console.warn('Não foi possível ler avisos do localStorage.', err);
     }
     return typeof AVISOS_ARTIGOS !== 'undefined' && Array.isArray(AVISOS_ARTIGOS)
       ? [...AVISOS_ARTIGOS]
@@ -145,7 +157,116 @@ document.addEventListener('DOMContentLoaded', () => {
   let listaArquivos = carregarArquivos();
   let listaAvisos = carregarAvisos();
 
-  function salvarArquivos() {
+  function gerarConteudoDadosJs() {
+    const dadosLimpos = listaArquivos.map(item => {
+      const copia = { ...item };
+      if (copia.arquivoUrl && copia.arquivoUrl.startsWith('blob:')) {
+        copia.arquivoUrl = '';
+      }
+      return copia;
+    });
+
+    return (
+      `const TEMPOS_LITURGICOS = ${JSON.stringify(TEMPOS_LITURGICOS, null, 2)};\n\n` +
+      `const ARQUIVOS_RECENTES = ${JSON.stringify(dadosLimpos, null, 2)};\n\n` +
+      `const AVISOS_ARTIGOS = ${JSON.stringify(listaAvisos, null, 2)};\n`
+    );
+  }
+
+  function textoParaBase64Utf8(texto) {
+    const bytes = new TextEncoder().encode(texto);
+    let binario = '';
+    for (let i = 0; i < bytes.length; i++) {
+      binario += String.fromCharCode(bytes[i]);
+    }
+    return btoa(binario);
+  }
+
+  function obterTokenGitHub(solicitarSeAusente = true) {
+    let token = '';
+    try {
+      token = localStorage.getItem(GITHUB_TOKEN_KEY) || '';
+    } catch {}
+
+    if (!token && solicitarSeAusente) {
+      const digitado = prompt(
+        'Para salvar/apagar diretamente no site do GitHub, cole seu Personal Access Token (Fine-grained token com permissão Contents: Read and write no repositório subisidio-liturgico):'
+      );
+      if (digitado && digitado.trim()) {
+        token = digitado.trim();
+        try {
+          localStorage.setItem(GITHUB_TOKEN_KEY, token);
+        } catch {}
+      }
+    }
+    return token;
+  }
+
+  async function sincronizarDadosComGitHub(mensagemCommit) {
+    if (!isAdminPage) return false;
+
+    const token = obterTokenGitHub(true);
+    if (!token) {
+      alert('Alteração salva apenas localmente neste navegador. Configure o token do GitHub para publicar no site oficial.');
+      return false;
+    }
+
+    const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${GITHUB_DADOS_PATH}`;
+    const headers = {
+      'Authorization': `Bearer ${token}`,
+      'Accept': 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      'Content-Type': 'application/json'
+    };
+
+    try {
+      const getResp = await fetch(`${apiUrl}?ref=${GITHUB_BRANCH}`, { headers });
+
+      if (getResp.status === 401 || getResp.status === 403) {
+        try { localStorage.removeItem(GITHUB_TOKEN_KEY); } catch {}
+        alert('Token do GitHub inválido ou sem permissão em Contents (Read and write). Tente novamente e cole um token válido.');
+        return false;
+      }
+
+      let shaAtual = undefined;
+      if (getResp.ok) {
+        const infoArquivo = await getResp.json();
+        shaAtual = infoArquivo.sha;
+      } else if (getResp.status !== 404) {
+        throw new Error(`Erro ao consultar js/dados.js (${getResp.status})`);
+      }
+
+      const conteudoBase64 = textoParaBase64Utf8(gerarConteudoDadosJs());
+      const body = {
+        message: mensagemCommit,
+        content: conteudoBase64,
+        branch: GITHUB_BRANCH
+      };
+      if (shaAtual) body.sha = shaAtual;
+
+      const putResp = await fetch(apiUrl, {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify(body)
+      });
+
+      if (!putResp.ok) {
+        const erroDetalhe = await putResp.text();
+        throw new Error(`Falha ao gravar no GitHub (${putResp.status}): ${erroDetalhe}`);
+      }
+
+      // Sincroniza cache local com o estado publicado
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(AVISOS_STORAGE_KEY);
+      return true;
+    } catch (err) {
+      console.error('Erro na sincronização com GitHub:', err);
+      alert(`Não foi possível atualizar o repositório no GitHub automaticamente.\n\nDetalhe: ${err.message}\n\nVocê ainda pode usar o botão "Exportar dados.js" para subir manualmente.`);
+      return false;
+    }
+  }
+
+  function salvarArquivosLocal() {
     try {
       const paraSalvar = listaArquivos.map(item => {
         const copia = { ...item };
@@ -160,7 +281,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function salvarAvisos() {
+  function salvarAvisosLocal() {
     try {
       localStorage.setItem(AVISOS_STORAGE_KEY, JSON.stringify(listaAvisos));
     } catch (err) {
@@ -477,7 +598,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   if (formNovoSubsidio) {
-    formNovoSubsidio.addEventListener('submit', (e) => {
+    formNovoSubsidio.addEventListener('submit', async (e) => {
       e.preventDefault();
 
       const idEmEdicao = admEditId ? admEditId.value : '';
@@ -506,13 +627,17 @@ document.addEventListener('DOMContentLoaded', () => {
             arquivoUrl: arquivoTemporarioUrl || urlDigitada
           };
         }
-        salvarArquivos();
+        salvarArquivosLocal();
         renderizarArquivos();
         resetarFormSubsidio();
 
+        if (admFeedback) admFeedback.textContent = `Salvando alterações de "${titulo}" no GitHub...`;
+        const ok = await sincronizarDadosComGitHub(`Atualiza subsidio: ${titulo}`);
         if (admFeedback) {
-          admFeedback.textContent = `Subsídio "${titulo}" atualizado com sucesso.`;
-          setTimeout(() => { admFeedback.textContent = ''; }, 4000);
+          admFeedback.textContent = ok
+            ? `Subsídio "${titulo}" atualizado no GitHub (aguarde ~1 min para refletir no site).`
+            : `Subsídio "${titulo}" atualizado localmente.`;
+          setTimeout(() => { admFeedback.textContent = ''; }, 5000);
         }
         return;
       }
@@ -531,25 +656,38 @@ document.addEventListener('DOMContentLoaded', () => {
       };
 
       listaArquivos.unshift(novoItem);
-      salvarArquivos();
+      salvarArquivosLocal();
       renderizarArquivos();
       resetarFormSubsidio();
 
+      if (admFeedback) admFeedback.textContent = `Publicando "${titulo}" no GitHub...`;
+      const ok = await sincronizarDadosComGitHub(`Adiciona subsidio: ${titulo}`);
       if (admFeedback) {
-        admFeedback.textContent = `Subsídio "${titulo}" adicionado com sucesso.`;
-        setTimeout(() => { admFeedback.textContent = ''; }, 4000);
+        admFeedback.textContent = ok
+          ? `Subsídio "${titulo}" publicado no GitHub (aguarde ~1 min para refletir no site).`
+          : `Subsídio "${titulo}" adicionado localmente.`;
+        setTimeout(() => { admFeedback.textContent = ''; }, 5000);
       }
     });
   }
 
-  window.removerSubsidio = (id) => {
+  window.removerSubsidio = async (id) => {
     const item = listaArquivos.find(a => String(a.id) === String(id));
     const nome = item ? item.titulo : 'este subsídio';
-    if (!confirm(`Remover "${nome}" da lista?`)) return;
+    if (!confirm(`Remover "${nome}" definitivamente do site?`)) return;
 
     listaArquivos = listaArquivos.filter(a => String(a.id) !== String(id));
-    salvarArquivos();
+    salvarArquivosLocal();
     renderizarArquivos();
+
+    if (admFeedback) admFeedback.textContent = `Removendo "${nome}" do GitHub...`;
+    const ok = await sincronizarDadosComGitHub(`Remove subsidio: ${nome}`);
+    if (admFeedback) {
+      admFeedback.textContent = ok
+        ? `Subsídio "${nome}" removido do GitHub (aguarde ~1 min para atualizar o site).`
+        : `Subsídio "${nome}" removido localmente.`;
+      setTimeout(() => { admFeedback.textContent = ''; }, 5000);
+    }
   };
 
   // ================= CRUD DE AVISOS & ARTIGOS =================
@@ -590,7 +728,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   if (formNovoAviso) {
-    formNovoAviso.addEventListener('submit', (e) => {
+    formNovoAviso.addEventListener('submit', async (e) => {
       e.preventDefault();
 
       const idEmEdicao = avisoEditId ? avisoEditId.value : '';
@@ -617,13 +755,17 @@ document.addEventListener('DOMContentLoaded', () => {
             conteudo
           };
         }
-        salvarAvisos();
+        salvarAvisosLocal();
         renderizarAvisos();
         resetarFormAviso();
 
+        if (avisoFeedback) avisoFeedback.textContent = `Salvando alterações de "${titulo}" no GitHub...`;
+        const ok = await sincronizarDadosComGitHub(`Atualiza aviso: ${titulo}`);
         if (avisoFeedback) {
-          avisoFeedback.textContent = `Publicação "${titulo}" atualizada com sucesso.`;
-          setTimeout(() => { avisoFeedback.textContent = ''; }, 4000);
+          avisoFeedback.textContent = ok
+            ? `Publicação "${titulo}" atualizada no GitHub (aguarde ~1 min para refletir no site).`
+            : `Publicação "${titulo}" atualizada localmente.`;
+          setTimeout(() => { avisoFeedback.textContent = ''; }, 5000);
         }
         return;
       }
@@ -639,25 +781,38 @@ document.addEventListener('DOMContentLoaded', () => {
       };
 
       listaAvisos.unshift(novoAviso);
-      salvarAvisos();
+      salvarAvisosLocal();
       renderizarAvisos();
       resetarFormAviso();
 
+      if (avisoFeedback) avisoFeedback.textContent = `Publicando "${titulo}" no GitHub...`;
+      const ok = await sincronizarDadosComGitHub(`Publica aviso: ${titulo}`);
       if (avisoFeedback) {
-        avisoFeedback.textContent = `Publicação "${titulo}" adicionada com sucesso.`;
-        setTimeout(() => { avisoFeedback.textContent = ''; }, 4000);
+        avisoFeedback.textContent = ok
+          ? `Publicação "${titulo}" enviada ao GitHub (aguarde ~1 min para refletir no site).`
+          : `Publicação "${titulo}" salva localmente.`;
+        setTimeout(() => { avisoFeedback.textContent = ''; }, 5000);
       }
     });
   }
 
-  window.removerAviso = (id) => {
+  window.removerAviso = async (id) => {
     const item = listaAvisos.find(a => String(a.id) === String(id));
     const nome = item ? item.titulo : 'esta publicação';
-    if (!confirm(`Remover "${nome}"?`)) return;
+    if (!confirm(`Remover "${nome}" definitivamente do site?`)) return;
 
     listaAvisos = listaAvisos.filter(a => String(a.id) !== String(id));
-    salvarAvisos();
+    salvarAvisosLocal();
     renderizarAvisos();
+
+    if (avisoFeedback) avisoFeedback.textContent = `Removendo "${nome}" do GitHub...`;
+    const ok = await sincronizarDadosComGitHub(`Remove aviso: ${nome}`);
+    if (avisoFeedback) {
+      avisoFeedback.textContent = ok
+        ? `Publicação "${nome}" removida do GitHub (aguarde ~1 min para atualizar o site).`
+        : `Publicação "${nome}" removida localmente.`;
+      setTimeout(() => { avisoFeedback.textContent = ''; }, 5000);
+    }
   };
 
   window.abrirAvisoCompleto = (id) => {
@@ -682,20 +837,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ================= EXPORTAÇÃO E RESTAURAÇÃO DO DADOS.JS =================
   if (btnExportarDados) {
     btnExportarDados.addEventListener('click', () => {
-      const dadosLimpos = listaArquivos.map(item => {
-        const copia = { ...item };
-        if (copia.arquivoUrl && copia.arquivoUrl.startsWith('blob:')) {
-          copia.arquivoUrl = '';
-        }
-        return copia;
-      });
-
-      const conteudoJs =
-        `const TEMPOS_LITURGICOS = ${JSON.stringify(TEMPOS_LITURGICOS, null, 2)};\n\n` +
-        `const ARQUIVOS_RECENTES = ${JSON.stringify(dadosLimpos, null, 2)};\n\n` +
-        `const AVISOS_ARTIGOS = ${JSON.stringify(listaAvisos, null, 2)};\n`;
-
-      const blob = new Blob([conteudoJs], { type: 'application/javascript;charset=utf-8' });
+      const blob = new Blob([gerarConteudoDadosJs()], { type: 'application/javascript;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
@@ -709,7 +851,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (btnRestaurarPadrao) {
     btnRestaurarPadrao.addEventListener('click', () => {
-      if (!confirm('Restaurar subsídios e avisos originais?')) return;
+      if (!confirm('Sincronizar com os dados oficiais atualmente publicados no GitHub?')) return;
       localStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem(AVISOS_STORAGE_KEY);
       listaArquivos = Array.isArray(ARQUIVOS_RECENTES) ? [...ARQUIVOS_RECENTES] : [];
