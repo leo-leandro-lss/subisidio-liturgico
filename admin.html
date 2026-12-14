@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel ADM — Subsídio Litúrgico | Paróquia de São Sebastião</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Ícones Lucide -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Estilos personalizados -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="min-h-screen flex flex-col w-full antialiased selection:bg-[#c8a256] selection:text-[#240c10]">
+
+  <!-- ================= NAVEGAÇÃO SUPERIOR ADM ================= -->
+  <header class="sticky top-0 left-0 right-0 w-full z-40 bg-[#240c10] border-b border-[#c8a256]/20">
+    <div class="w-full max-w-6xl mx-auto px-5 md:px-10 h-20 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[#d8b56c] to-[#9b742c] flex items-center justify-center text-[#240c10] shadow-md">
+          <i data-lucide="shield-check" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="block font-display text-lg md:text-xl font-bold tracking-wider text-[#f6f3ee] leading-none">
+            PAINEL ADM · SÃO SEBASTIÃO
+          </span>
+          <span class="block text-[10px] tracking-[0.25em] uppercase text-[#c8a256] mt-1">
+            Gestão de Repertórios &middot; Garanhuns - PE
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <span
+          id="adm-usuario-badge"
+          class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-[#c8a256]/30 text-xs text-[#f6f3ee]"
+        >
+          <i data-lucide="user-check" class="w-3.5 h-3.5 text-[#c8a256]"></i>
+          <span>Usuário: <strong id="adm-usuario-nome" class="text-[#e3c888]">—</strong></span>
+        </span>
+
+        <a
+          href="index.html"
+          class="px-4 py-2 rounded-xl border border-[#f6f3ee]/25 text-xs font-medium uppercase tracking-wider text-[#f6f3ee]/90 hover:border-[#c8a256] hover:text-[#c8a256] transition-colors inline-flex items-center gap-1.5"
+        >
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          <span>Voltar ao Site</span>
+        </a>
+        <button
+          type="button"
+          id="btn-sair-adm"
+          class="hidden px-4 py-2 rounded-xl bg-white/10 text-xs font-semibold uppercase tracking-wider text-[#f6f3ee] hover:bg-red-900/60 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span>Sair</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= TELA DE LOGIN NA PRÓPRIA PÁGINA ADM ================= -->
+  <section id="adm-bloqueado" class="hidden flex-1 flex items-center justify-center py-20 px-5">
+    <div class="w-full max-w-md mx-auto bg-white rounded-2xl p-8 border border-[#c8a256]/30 shadow-md">
+      <div class="text-center mb-6">
+        <div class="w-12 h-12 rounded-full bg-[#240c10] text-[#c8a256] flex items-center justify-center mx-auto mb-4">
+          <i data-lucide="lock" class="w-6 h-6"></i>
+        </div>
+        <p class="text-[10px] font-semibold uppercase tracking-[0.32em] text-[#b58d3d]">Área Restrita</p>
+        <h1 class="font-display text-3xl font-semibold text-[#240c10] mt-1">Login Administrativo</h1>
+        <p class="text-xs text-[#6b5c56] mt-1.5">
+          Informe seu usuário e senha para acessar o painel.
+        </p>
+      </div>
+
+      <form id="form-login-adm-direto" class="space-y-4">
+        <div>
+          <label for="adm-login-usuario" class="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
+            Usuário
+          </label>
+          <input
+            type="text"
+            id="adm-login-usuario"
+            required
+            autocomplete="username"
+            placeholder="admin"
+            class="w-full px-3.5 py-2.5 text-sm bg-[#f6f3ee]/60 border border-stone-300 rounded-xl focus:outline-none focus:border-[#c8a256]"
+          />
+        </div>
+
+        <div>
+          <label for="adm-login-senha" class="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
+            Senha
+          </label>
+          <input
+            type="password"
+            id="adm-login-senha"
+            required
+            autocomplete="current-password"
+            placeholder="••••••••"
+            class="w-full px-3.5 py-2.5 text-sm bg-[#f6f3ee]/60 border border-stone-300 rounded-xl focus:outline-none focus:border-[#c8a256]"
+          />
+        </div>
+
+        <p id="adm-login-erro" class="text-xs font-medium text-red-700 min-h-[16px]"></p>
+
+        <button
+          type="submit"
+          class="w-full py-3 rounded-xl btn-gold text-xs font-bold uppercase tracking-wider cursor-pointer"
+        >
+          Entrar no Painel
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= CONTEÚDO COMPLETO DO ADM ================= -->
+  <main id="adm-conteudo" class="hidden flex-1 py-14 px-5 md:px-10">
+    <div class="max-w-6xl mx-auto space-y-12">
+
+      <!-- Cabeçalho e Ferramentas de Exportação -->
+      <div class="bg-white rounded-2xl p-6 md:p-8 border border-[#c8a256]/25 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.35em] text-[#b58d3d]">
+            Ministério de Música &middot; <span id="adm-usuario-subtitulo" class="text-[#240c10]"></span>
+          </p>
+          <h1 class="font-display text-3xl md:text-4xl font-semibold text-[#2c1e1a] mt-1">
+            Administração do Site Litúrgico
+          </h1>
+          <p class="text-sm text-[#6b5c56] mt-1">
+            Adicione, edite ou remova subsídios e publique avisos ou artigos para a comunidade.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            id="btn-exportar-dados"
+            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#c8a256] bg-[#f6f3ee] text-xs font-semibold text-[#240c10] hover:bg-[#e9e1d3] transition-colors cursor-pointer"
+          >
+            <i data-lucide="file-code-2" class="w-4 h-4 text-[#b58d3d]"></i>
+            Exportar dados.js
+          </button>
+          <button
+            type="button"
+            id="btn-restaurar-padrao"
+            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-stone-200 text-xs font-medium text-stone-600 hover:text-red-700 hover:border-red-200 transition-colors cursor-pointer"
+          >
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            Restaurar Padrão
+          </button>
+        </div>
+      </div>
+
+      <!-- Abas de Navegação do ADM -->
+      <div class="flex flex-wrap gap-3 border-b border-[#c8a256]/25 pb-4">
+        <button
+          type="button"
+          id="tab-btn-subsidios"
+          class="px-5 py-2.5 rounded-xl bg-[#240c10] text-[#f6f3ee] text-xs font-semibold uppercase tracking-wider inline-flex items-center gap-2 cursor-pointer"
+        >
+          <i data-lucide="music" class="w-4 h-4 text-[#c8a256]"></i>
+          <span>Subsídios & Repertórios</span>
+        </button>
+        <button
+          type="button"
+          id="tab-btn-avisos"
+          class="px-5 py-2.5 rounded-xl bg-white border border-stone-200 text-stone-700 hover:border-[#c8a256] text-xs font-semibold uppercase tracking-wider inline-flex items-center gap-2 cursor-pointer"
+        >
+          <i data-lucide="newspaper" class="w-4 h-4 text-[#b58d3d]"></i>
+          <span>Artigos & Avisos</span>
+        </button>
+      </div>
+
+      <!-- ================= ABA 1: SUBSÍDIOS ================= -->
+      <div id="aba-subsidios" class="space-y-10">
+
+        <!-- Formulário de Adicionar / Editar Subsídio -->
+        <div id="box-form-subsidio" class="bg-white rounded-2xl p-6 md:p-8 border border-[#c8a256]/30 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+            <h2 id="titulo-form-subsidio" class="font-display text-2xl md:text-3xl font-semibold text-[#2c1e1a]">
+              Adicionar Novo Subsídio
+            </h2>
+            <button
+              type="button"
+              id="btn-cancelar-edicao-subsidio"
+              class="hidden px-3.5 py-1.5 rounded-xl border border-stone-300 text-xs font-semibold uppercase tracking-wider text-stone-600 hover:bg-stone-100 cursor-pointer"
+            >
+              Cancelar Edição
+            </button>
+          </div>
+
+          <form id="form-novo-subsidio" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <input type="hidden" id="adm-edit-id" value="" />
+
+            <!-- Título -->
+            <div class="lg:col-span-2">
+              <label for="adm-titulo" class="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
+                Título do Subsídio *
+              </label>
+              <input
+                type="text"
+                id="adm-titulo"
+                required
+                placeholder="Ex.: Festa de São Sebastião — Folha de Canto"
+                class="w-full px-3.5 py-2.5 text-sm bg-[#f6f3ee]/60 border border-stone-200 rounded-xl focus:outline-none focus:border-[#c8a256]"
+              />
+            </div>
+
+            <!-- Tempo Litúrgico -->
+            <div>
+              <label for="adm-tempo" class="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
+                Tempo Litúrgico *
+              </label>
+              <select
+                id="adm-tempo"
+                required
+                class="w-full px-3.5 py-2.5 text-sm bg-[#f6f3ee]/60 border border-stone-200 rounded-xl focus:outline-none focus:border-[#c8a256]"
+              >
+                <option value="advento">Advento (Roxo)</option>
+                <option value="natal">Natal (Branco / Dourado)</option>
+                <option value="comum" selected>Tempo Comum (Verde)</option>
+                <option value="quaresma">Quaresma (Roxo)</option>
+                <option value="pascoa">Páscoa (Branco / Dourado)</option>
+                <option value="padroeiro">Festa de São Sebastião (Vermelho)</option>
+              </select>
+            </div>
+
+            <!-- Tipo -->
+            <div>
+              <label for="adm-tipo" class="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
+                Tipo de Material
+              </label>
+              <input
+                type="text"
+                id="adm-tipo"
+                value="Folha + Cifras"
+                placeholder="Ex.: PDF + Cifras, Áudio"
+                class="w-full px-3.5 py-2.5 text-sm bg-[#f6f3ee]/60 border border-stone-200 rounded-xl focus:outline-none focus:border-[#c8a256]"
+              />
+            </div>
+
+            <!-- Subtítulo / Descrição -->
+            <div class="lg:col-span-2">
+              <label for="adm-subtitulo" class="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
+                Descrição / Momentos Litúrgicos
+              </label>
+              <input
+                type="text"
+                id="adm-subtitulo"
+                placeholder="Ex.: Entrada, Salmo Responsorial, Ofertório e Comunhão"
+                class="w-full px-3.5 py-2.5 text-sm bg-[#f6f3ee]/60 border border-stone-200 rounded-xl focus:outline-none focus:border-[#c8a256]"
+              />
+            </div>
+
+            <!-- Tom (Opcional com Caixinha) -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="adm-tom" class="text-xs font-semibold uppercase tracking-wider text-stone-700">
+                  Tom
+                </label>
+                <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-stone-600 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    id="adm-tem-tom"
+                    checked
+                    class="rounded border-stone-300 text-[#240c10] focus:ring-[#c8a256] cursor-pointer"
+                  />
+                  <span>Informar tom</span>
+                </label>
+              </div>
+              <input
+                type="text"
+                id="adm-tom"
+                placeholder="Ex.: Sol Maior (G)"
+                class="w-full px-3.5 py-2.5 text-sm bg-[#f6f3ee]/60 border border-stone-200 rounded-xl focus:outline-none focus:border-[#c8a256] transition-opacity"
+              />
+            </div>
+
+            <!-- Data -->
+            <div>
+              <label for="adm-data" class="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
+                Data
+              </label>
+              <input
+                type="text"
+                id="adm-data"
+                placeholder="Ex.: 14 Dez 2026"
+                class="w-full px-3.5 py-2.5 text-sm bg-[#f6f3ee]/60 border border-stone-200 rounded-xl focus:outline-none focus:border-[#c8a256]"
+              />
+            </div>
+
+            <!-- Caminho ou Link do Arquivo -->
+            <div class="lg:col-span-2">
+              <label for="adm-arquivo-url" class="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
+                Caminho ou Link do Arquivo (PDF / Cifra / Áudio)
+              </label>
+              <input
+                type="text"
+                id="adm-arquivo-url"
+                placeholder="Ex.: assets/subsidios/festa-sao-sebastiao.pdf ou https://..."
+                class="w-full px-3.5 py-2.5 text-sm bg-[#f6f3ee]/60 border border-stone-200 rounded-xl focus:outline-none focus:border-[#c8a256]"
+              />
+            </div>
+
+            <!-- Selecionar Arquivo Local -->
+            <div class="lg:col-span-2">
+              <label for="adm-arquivo-file" class="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
+                Ou Selecionar Arquivo do Computador (teste rápido)
+              </label>
+              <input
+                type="file"
+                id="adm-arquivo-file"
+                accept=".pdf,.mp3,.wav,.jpg,.jpeg,.png"
+                class="w-full text-xs text-stone-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#240c10] file:text-[#f6f3ee] hover:file:bg-[#3d141b] bg-[#f6f3ee]/60 border border-stone-200 rounded-xl p-1"
+              />
+            </div>
+
+            <!-- Botão Enviar -->
+            <div class="lg:col-span-4 pt-2 flex flex-wrap items-center justify-between gap-3">
+              <span id="adm-feedback" class="text-xs font-medium text-emerald-800"></span>
+              <button
+                type="submit"
+                id="btn-submit-subsidio"
+                class="px-7 py-3 rounded-xl btn-gold text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 cursor-pointer"
+              >
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span id="texto-btn-subsidio">Adicionar Subsídio</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Lista Atual de Subsídios -->
+        <div>
+          <div class="flex items-center justify-between mb-6 px-1">
+            <h2 class="font-display text-2xl md:text-3xl font-semibold text-[#2c1e1a]">
+              Subsídios Publicados (Ordem de Exibição)
+            </h2>
+            <span id="contador-resultados" class="text-xs font-medium uppercase tracking-wider text-stone-500">
+              Carregando...
+            </span>
+          </div>
+
+          <div id="grid-arquivos" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Preenchido automaticamente pelo js/app.js -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= ABA 2: ARTIGOS & AVISOS ================= -->
+      <div id="aba-avisos" class="hidden space-y-10">
+
+        <!-- Formulário de Adicionar / Editar Artigo ou Aviso -->
+        <div id="box-form-aviso" class="bg-white rounded-2xl p-6 md:p-8 border border-[#c8a256]/30 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+            <h2 id="titulo-form-aviso" class="font-display text-2xl md:text-3xl font-semibold text-[#2c1e1a]">
+              Publicar Novo Aviso ou Artigo
+            </h2>
+            <button
+              type="button"
+              id="btn-cancelar-edicao-aviso"
+              class="hidden px-3.5 py-1.5 rounded-xl border border-stone-300 text-xs font-semibold uppercase tracking-wider text-stone-600 hover:bg-stone-100 cursor-pointer"
+            >
+              Cancelar Edição
+            </button>
+          </div>
+
+          <form id="form-novo-aviso" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <input type="hidden" id="aviso-edit-id" value="" />
+
+            <!-- Título -->
+            <div class="lg:col-span-2">
+              <label for="aviso-titulo" class="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
+                Título do Aviso ou Artigo *
+              </label>
+              <input
+                type="text"
+                id="aviso-titulo"
+                required
+                placeholder="Ex.: Ensaio Geral para a Novena de São Sebastião"
+                class="w-full px-3.5 py-2.5 text-sm bg-[#f6f3ee]/60 border border-stone-200 rounded-xl focus:outline-none focus:border-[#c8a256]"
+              />
+            </div>
+
+            <!-- Categoria -->
+            <div>
+              <label for="aviso-categoria" class="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
+                Categoria
+              </label>
+              <select
+                id="aviso-categoria"
+                class="w-full px-3.5 py-2.5 text-sm bg-[#f6f3ee]/60 border border-stone-200 rounded-xl focus:outline-none focus:border-[#c8a256]"
+              >
+                <option value="Aviso do Ministério">Aviso do Ministério</option>
+                <option value="Formação Litúrgica">Formação Litúrgica</option>
+                <option value="Artigo">Artigo</option>
+                <option value="Comunicado Paroquial">Comunicado Paroquial</option>
+              </select>
+            </div>
+
+            <!-- Data -->
+            <div>
+              <label for="aviso-data" class="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
+                Data
+              </label>
+              <input
+                type="text"
+                id="aviso-data"
+                placeholder="Ex.: 14 Dez 2026"
+                class="w-full px-3.5 py-2.5 text-sm bg-[#f6f3ee]/60 border border-stone-200 rounded-xl focus:outline-none focus:border-[#c8a256]"
+              />
+            </div>
+
+            <!-- Resumo -->
+            <div class="lg:col-span-3">
+              <label for="aviso-resumo" class="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
+                Resumo Curto (aparece no card)
+              </label>
+              <input
+                type="text"
+                id="aviso-resumo"
+                placeholder="Breve chamada que aparece na página inicial"
+                class="w-full px-3.5 py-2.5 text-sm bg-[#f6f3ee]/60 border border-stone-200 rounded-xl focus:outline-none focus:border-[#c8a256]"
+              />
+            </div>
+
+            <!-- Autor -->
+            <div>
+              <label for="aviso-autor" class="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
+                Autor / Equipe
+              </label>
+              <input
+                type="text"
+                id="aviso-autor"
+                value="Ministério de Música"
+                placeholder="Ex.: Coordenação de Música"
+                class="w-full px-3.5 py-2.5 text-sm bg-[#f6f3ee]/60 border border-stone-200 rounded-xl focus:outline-none focus:border-[#c8a256]"
+              />
+            </div>
+
+            <!-- Texto Completo -->
+            <div class="lg:col-span-4">
+              <label for="aviso-conteudo" class="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
+                Texto Completo do Aviso / Artigo *
+              </label>
+              <textarea
+                id="aviso-conteudo"
+                rows="5"
+                required
+                placeholder="Escreva aqui o comunicado, orientações de ensaio ou artigo litúrgico..."
+                class="w-full px-3.5 py-2.5 text-sm bg-[#f6f3ee]/60 border border-stone-200 rounded-xl focus:outline-none focus:border-[#c8a256]"
+              ></textarea>
+            </div>
+
+            <!-- Botão Publicar -->
+            <div class="lg:col-span-4 pt-2 flex flex-wrap items-center justify-between gap-3">
+              <span id="aviso-feedback" class="text-xs font-medium text-emerald-800"></span>
+              <button
+                type="submit"
+                class="px-7 py-3 rounded-xl btn-gold text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 cursor-pointer"
+              >
+                <i data-lucide="send" class="w-4 h-4"></i>
+                <span id="texto-btn-aviso">Publicar Aviso / Artigo</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Lista de Artigos e Avisos Publicados -->
+        <div>
+          <div class="flex items-center justify-between mb-6 px-1">
+            <h2 class="font-display text-2xl md:text-3xl font-semibold text-[#2c1e1a]">
+              Avisos & Artigos Publicados
+            </h2>
+            <span id="contador-avisos" class="text-xs font-medium uppercase tracking-wider text-stone-500">
+              Carregando...
+            </span>
+          </div>
+
+          <div id="grid-avisos" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Preenchido automaticamente pelo js/app.js -->
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ================= RODAPÉ ================= -->
+  <footer class="mt-auto bg-[#240c10] text-[#f6f3ee]/80 py-12 px-5 md:px-10 border-t border-[#c8a256]/20">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6 text-center md:text-left">
+      <div>
+        <p class="font-display text-2xl font-semibold text-[#f6f3ee]">
+          Paróquia de São Sebastião
+        </p>
+        <p class="text-xs tracking-[0.2em] uppercase text-[#c8a256] mt-1">
+          Ministério de Música &middot; Garanhuns - PE
+        </p>
+      </div>
+
+      <div class="text-xs text-[#f6f3ee]/60">
+        <p>© 2026 Ministério de Música — Paróquia de São Sebastião.</p>
+        <p class="mt-1 italic font-display text-sm text-[#c8a256]/80">Ad maiorem Dei gloriam</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/dados.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    lucide.createIcons();
+  </script>
+</body>
+</html>

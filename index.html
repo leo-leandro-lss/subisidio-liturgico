@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subsídio Litúrgico — Paróquia de São Sebastião | Garanhuns - PE</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Ícones Lucide -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Estilos personalizados -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="w-full antialiased selection:bg-[#c8a256] selection:text-[#240c10]">
+
+  <!-- ================= NAVEGAÇÃO SUPERIOR ================= -->
+  <header class="fixed top-0 left-0 right-0 w-full z-50 transition-all duration-300 bg-[#240c10]/85 backdrop-blur-md border-b border-white/10">
+    <div class="w-full max-w-7xl mx-auto px-5 md:px-10 h-20 flex items-center justify-between">
+
+      <!-- Identidade / Brasão -->
+      <a href="#" class="flex items-center gap-3.5 group">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[#d8b56c] to-[#9b742c] flex items-center justify-center text-[#240c10] shadow-md group-hover:scale-105 transition-transform">
+          <i data-lucide="cross" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="block font-display text-lg md:text-xl font-bold tracking-wider text-[#f6f3ee] leading-none">
+            SÃO SEBASTIÃO
+          </span>
+          <span class="block text-[10px] tracking-[0.28em] uppercase text-[#c8a256] mt-1">
+            Ministério de Música · Garanhuns
+          </span>
+        </div>
+      </a>
+
+      <!-- Links Desktop -->
+      <nav class="hidden md:flex items-center gap-8 text-xs tracking-[0.18em] uppercase font-medium text-[#f6f3ee]/85">
+        <a href="repertorios.html" class="hover:text-[#c8a256] transition-colors">Repertórios</a>
+        <a href="#ultimas-atualizacoes" class="hover:text-[#c8a256] transition-colors">Últimas Atualizações</a>
+        <a href="#artigos-avisos" class="hover:text-[#c8a256] transition-colors">Avisos & Artigos</a>
+        <a href="#sobre-paroquia" class="hover:text-[#c8a256] transition-colors">A Paróquia</a>
+        <a href="repertorios.html" class="px-5 py-2.5 rounded-full btn-gold font-semibold text-[11px] tracking-[0.2em]">
+          Folhas de Canto
+        </a>
+      </nav>
+
+      <!-- Botão Mobile -->
+      <button id="menu-mobile-btn" class="md:hidden text-[#f6f3ee] p-2">
+        <i data-lucide="menu" class="w-6 h-6"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= DOBRA 1: HERO SECTION ================= -->
+  <section class="hero-bg w-full relative flex flex-col justify-center items-center text-center px-5 pt-24 pb-24 text-[#f6f3ee]">
+    <div class="w-full max-w-4xl mx-auto">
+
+      <!-- Subtítulo Ornamental -->
+      <p class="text-[11px] md:text-xs tracking-[0.42em] uppercase text-[#c8a256] mb-5 font-medium">
+        <span class="ornament">Paróquia de São Sebastião - Garanhuns - PE</span>
+      </p>
+
+      <!-- Título Principal -->
+      <h1 class="font-display text-6xl sm:text-7xl md:text-8xl font-semibold tracking-tight leading-[0.98] text-[#f6f3ee]">
+        SUBSÍDIO
+        <span class="block italic font-normal text-[#c8a256] mt-1">Litúrgico</span>
+      </h1>
+
+      <!-- Subtítulo Secundário -->
+      <p class="font-display italic text-xl md:text-2xl text-[#f6f3ee]/90 mt-5">
+        Repertórios &middot; Folhas de Canto
+      </p>
+
+      <!-- Linha Divisória -->
+      <div class="mx-auto mt-6 mb-6 h-px w-24 bg-[#c8a256]/60"></div>
+
+      <!-- Citação Bento XVI -->
+      <blockquote class="max-w-xl mx-auto text-sm md:text-base text-[#f6f3ee]/80 leading-relaxed font-light">
+        "O próprio cantar é quase voar, elevar-se para Deus, antecipar de certa forma a eternidade."
+        <footer class="mt-1.5 text-xs tracking-widest uppercase text-[#c8a256]/90 font-medium">
+          — Bento XVI
+        </footer>
+      </blockquote>
+
+      <!-- Botões de Ação -->
+      <div class="mt-10 flex flex-col sm:flex-row gap-4 justify-center items-center">
+        <a href="repertorios.html" class="w-full sm:w-auto px-9 py-4 rounded-full btn-gold font-semibold text-xs tracking-[0.22em] uppercase">
+          Repertórios
+        </a>
+        <a
+          href="https://igrejasaosebastiao.com.br"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full sm:w-auto px-9 py-4 rounded-full border border-[#f6f3ee]/35 text-[#f6f3ee] font-medium text-xs tracking-[0.22em] uppercase backdrop-blur-sm hover:bg-[#f6f3ee] hover:text-[#240c10] transition-all"
+        >
+          Site da Paróquia
+        </a>
+      </div>
+    </div>
+
+    <!-- Indicador de Rolagem -->
+    <a href="#pilares" class="mt-12 md:mt-0 md:absolute md:bottom-7 md:left-1/2 md:-translate-x-1/2 text-[#f6f3ee]/65 hover:text-[#c8a256] text-[10px] tracking-[0.32em] uppercase flex flex-col items-center gap-2 transition-colors">
+      <span>↓ ROLAR A TELA</span>
+    </a>
+  </section>
+
+  <!-- ================= DOBRA 2: OS 3 CARDS ================= -->
+  <section id="pilares" class="relative z-20 pt-14 pb-6 px-5 md:px-10">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
+
+      <!-- Card 1: Repertórios por Tempo Litúrgico -->
+      <a href="repertorios.html" class="card-editorial reveal-item rounded-2xl p-8 flex flex-col justify-between group">
+        <div>
+          <div class="w-12 h-12 rounded-xl bg-[#f6f3ee] border border-[#c8a256]/30 flex items-center justify-center text-[#b58d3d] mb-6 group-hover:bg-[#240c10] group-hover:text-[#c8a256] transition-colors">
+            <i data-lucide="music" class="w-6 h-6"></i>
+          </div>
+          <h2 class="font-display text-2xl md:text-3xl font-semibold text-[#2c1e1a] leading-tight uppercase">
+            Repertórios por Tempo Litúrgico
+          </h2>
+          <p class="text-sm text-[#6b5c56] mt-3 leading-relaxed">
+            Conteúdo dividido de acordo com os tempos: Advento, Natal, Tempo Comum, Quaresma e Páscoa.
+          </p>
+        </div>
+        <div class="mt-6 pt-4 flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-[#b58d3d] group-hover:translate-x-1 transition-transform">
+          <span>Acessar</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </div>
+      </a>
+
+      <!-- Card 2: Festa de São Sebastião -->
+      <a href="festa-sao-sebastiao.html" class="card-editorial reveal-item rounded-2xl p-8 flex flex-col justify-between group">
+        <div>
+          <div class="w-12 h-12 rounded-xl bg-red-50 border border-red-200 flex items-center justify-center text-red-700 mb-6 group-hover:bg-red-800 group-hover:text-white transition-colors">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <ellipse cx="11" cy="4.2" rx="4.2" ry="1.3" />
+              <circle cx="11" cy="8.2" r="2.3" />
+              <path d="M6.2 19.5c0-2.8 2.1-4.7 4.8-4.7s4.8 1.9 4.8 4.7" />
+              <line x1="15.5" y1="13.5" x2="20.5" y2="6.5" />
+              <polyline points="18.2 6.8 20.5 6.5 20.8 8.8" />
+              <line x1="14.7" y1="12.7" x2="16.3" y2="14.3" />
+            </svg>
+          </div>
+          <h2 class="font-display text-2xl md:text-3xl font-semibold text-[#2c1e1a] leading-tight uppercase">
+            Festa de São Sebastião
+          </h2>
+          <p class="text-sm text-[#6b5c56] mt-3 leading-relaxed">
+            Repertório especial da Novena e Solenidade do nosso glorioso Padroeiro São Sebastião.
+          </p>
+        </div>
+        <div class="mt-6 pt-4 flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-[#b58d3d] group-hover:translate-x-1 transition-transform">
+          <span>Acessar</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </div>
+      </a>
+
+      <!-- Card 3: Sobre a Paróquia -->
+      <a href="#sobre-paroquia" class="card-editorial reveal-item rounded-2xl p-8 flex flex-col justify-between group">
+        <div>
+          <div class="w-12 h-12 rounded-xl bg-[#f6f3ee] border border-[#c8a256]/30 flex items-center justify-center text-[#b58d3d] mb-6 group-hover:bg-[#240c10] group-hover:text-[#c8a256] transition-colors">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="2" x2="12" y2="6" />
+              <line x1="10.3" y1="3.7" x2="13.7" y2="3.7" />
+              <path d="M9.5 8.5L12 6l2.5 2.5V20h-5V8.5z" />
+              <path d="M4.5 13.5L9.5 11v9h-5v-6.5z" />
+              <path d="M19.5 13.5L14.5 11v9h5v-6.5z" />
+              <path d="M10.8 20v-2.8a1.2 1.2 0 0 1 2.4 0V20" />
+              <line x1="3" y1="20" x2="21" y2="20" />
+            </svg>
+          </div>
+          <h2 class="font-display text-2xl md:text-3xl font-semibold text-[#2c1e1a] leading-tight uppercase">
+            Sobre a Paróquia
+          </h2>
+          <p class="text-sm text-[#6b5c56] mt-3 leading-relaxed">
+            Conheça mais sobre a Paróquia do Mártir de Cristo em Garanhuns, sua história e os atuais pastores.
+          </p>
+        </div>
+        <div class="mt-6 pt-4 flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-[#b58d3d] group-hover:translate-x-1 transition-transform">
+          <span>Acessar</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- ================= DOBRA 3: ÚLTIMAS ATUALIZAÇÕES (LANÇAMENTOS RECENTES) ================= -->
+  <section id="ultimas-atualizacoes" class="py-20 px-5 md:px-10">
+    <div class="max-w-6xl mx-auto">
+
+      <!-- Cabeçalho da Seção -->
+      <div class="text-center mb-12 reveal-item">
+        <p class="text-xs tracking-[0.4em] uppercase text-[#b58d3d] font-semibold mb-3">
+          Lançamentos da Comunidade
+        </p>
+        <h2 class="font-display text-4xl md:text-5xl font-semibold text-[#2c1e1a] uppercase divider-gold">
+          Últimas Atualizações
+        </h2>
+        <p class="text-sm text-[#6b5c56] max-w-xl mx-auto mt-5">
+          Acompanhe os subsídios e folhas de canto mais recentes publicados para as próximas celebrações da nossa paróquia.
+        </p>
+      </div>
+
+      <!-- Grade Dinâmica com os Lançamentos Reais -->
+      <div id="grid-arquivos" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Preenchido automaticamente pelo js/app.js -->
+      </div>
+
+      <!-- Link discreto para o arquivo completo -->
+      <div class="mt-10 text-center">
+        <a
+          href="repertorios.html"
+          class="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-[#c8a256]/50 bg-white text-xs font-semibold uppercase tracking-[0.2em] text-[#2c1e1a] hover:bg-[#240c10] hover:text-[#f6f3ee] transition-colors"
+        >
+          <span>Ver Todos os Tempos Litúrgicos</span>
+          <i data-lucide="arrow-right" class="w-4 h-4 text-[#b58d3d]"></i>
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= DOBRA 4: ARTIGOS & AVISOS ================= -->
+  <section id="artigos-avisos" class="py-20 px-5 md:px-10 bg-white/65 border-t border-[#c8a256]/20">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-12 reveal-item">
+        <p class="text-xs tracking-[0.4em] uppercase text-[#b58d3d] font-semibold mb-3">
+          Comunicação & Formação
+        </p>
+        <h2 class="font-display text-4xl font-semibold text-[#2c1e1a] uppercase divider-gold">
+          Avisos & Artigos
+        </h2>
+        <p class="text-sm text-[#6b5c56] max-w-xl mx-auto mt-5">
+          Comunicados do Ministério de Música, datas de ensaios e orientações litúrgicas para as equipes.
+        </p>
+      </div>
+
+      <div id="grid-avisos" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Preenchido automaticamente pelo js/app.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SEÇÃO INSTITUCIONAL: SOBRE A PARÓQUIA ================= -->
+  <section id="sobre-paroquia" class="py-20 px-5 md:px-10 bg-[#ede7dd]/70 border-t border-[#c8a256]/20">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-14 reveal-item">
+        <p class="text-xs tracking-[0.4em] uppercase text-[#b58d3d] font-semibold mb-3">
+          Nossa Comunidade
+        </p>
+        <h2 class="font-display text-4xl font-semibold text-[#2c1e1a] uppercase divider-gold">
+          Paróquia de São Sebastião
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white reveal-item rounded-2xl p-7 border border-[#c8a256]/20">
+          <span class="text-xs font-semibold uppercase tracking-widest text-[#b58d3d]">Clero Paroquial</span>
+          <h3 class="font-display text-2xl font-semibold mt-2">Pároco</h3>
+          <p class="text-sm text-stone-600 mt-2 leading-relaxed">
+            Espaço reservado para o nome, foto e mensagem pastoral do atual Pároco da Paróquia de São Sebastião.
+          </p>
+        </div>
+
+        <div class="bg-white reveal-item rounded-2xl p-7 border border-[#c8a256]/20">
+          <span class="text-xs font-semibold uppercase tracking-widest text-[#b58d3d]">Clero Paroquial</span>
+          <h3 class="font-display text-2xl font-semibold mt-2">Vigários Paroquiais</h3>
+          <p class="text-sm text-stone-600 mt-2 leading-relaxed">
+            Informações sobre os padres vigários que auxiliam nas celebrações e na vida pastoral da comunidade.
+          </p>
+        </div>
+
+        <div class="bg-white reveal-item rounded-2xl p-7 border border-[#c8a256]/20">
+          <span class="text-xs font-semibold uppercase tracking-widest text-[#b58d3d]">Memória & Devoção</span>
+          <h3 class="font-display text-2xl font-semibold mt-2">História da Paróquia</h3>
+          <p class="text-sm text-stone-600 mt-2 leading-relaxed">
+            A caminhada de fé da Paróquia de São Sebastião em Garanhuns - PE e a devoção ao glorioso Mártir.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RODAPÉ ================= -->
+  <footer class="bg-[#240c10] text-[#f6f3ee]/80 py-14 px-5 md:px-10 border-t border-[#c8a256]/20">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6 text-center md:text-left">
+      <div>
+        <p class="font-display text-2xl font-semibold text-[#f6f3ee]">
+          Paróquia de São Sebastião
+        </p>
+        <p class="text-xs tracking-[0.2em] uppercase text-[#c8a256] mt-1">
+          Ministério de Música &middot; Garanhuns - PE
+        </p>
+      </div>
+
+      <div class="text-xs text-[#f6f3ee]/60">
+        <p>© 2026 Ministério de Música — Paróquia de São Sebastião.</p>
+        <p class="mt-1 italic font-display text-sm text-[#c8a256]/80">Ad maiorem Dei gloriam</p>
+        <button
+          type="button"
+          id="btn-abrir-login-adm"
+          class="mt-3 inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.2em] text-[#f6f3ee]/50 hover:text-[#c8a256] transition-colors cursor-pointer"
+        >
+          <i data-lucide="lock" class="w-3 h-3"></i>
+          <span>Acesso ADM</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= MODAL DE LEITURA DE ARTIGO / AVISO ================= -->
+  <div id="modal-leitura-aviso" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#f6f3ee] text-[#2c1e1a] w-full max-w-2xl rounded-2xl p-7 md:p-8 border border-[#c8a256]/40 shadow-2xl relative max-h-[85vh] overflow-y-auto">
+      <button
+        type="button"
+        id="btn-fechar-leitura-aviso"
+        aria-label="Fechar leitura"
+        class="absolute top-4 right-4 p-2 rounded-lg text-stone-500 hover:text-[#240c10] hover:bg-stone-200/60 transition-colors cursor-pointer"
+      >
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <span id="leitura-aviso-categoria" class="text-[10px] font-semibold uppercase tracking-[0.32em] text-[#b58d3d]"></span>
+      <h3 id="leitura-aviso-titulo" class="font-display text-3xl font-semibold text-[#240c10] mt-1"></h3>
+      <p id="leitura-aviso-meta" class="text-xs text-stone-500 mt-1.5"></p>
+      <div class="my-5 h-px bg-[#c8a256]/30"></div>
+      <div id="leitura-aviso-corpo" class="text-sm text-[#2c1e1a] leading-relaxed whitespace-pre-line"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL DE LOGIN ADM ================= -->
+  <div id="modal-login-adm" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#f6f3ee] text-[#2c1e1a] w-full max-w-md rounded-2xl p-7 border border-[#c8a256]/40 shadow-2xl relative">
+      <button
+        type="button"
+        id="btn-fechar-login-adm"
+        aria-label="Fechar janela de login"
+        class="absolute top-4 right-4 p-2 rounded-lg text-stone-500 hover:text-[#240c10] hover:bg-stone-200/60 transition-colors cursor-pointer"
+      >
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <p class="text-[10px] font-semibold uppercase tracking-[0.32em] text-[#b58d3d]">Área Restrita</p>
+      <h3 class="font-display text-3xl font-semibold text-[#240c10] mt-1">Acesso Administrativo</h3>
+      <p class="text-xs text-[#6b5c56] mt-1.5">
+        Informe seu usuário e senha para gerenciar os subsídios, artigos e avisos na página de administração.
+      </p>
+
+      <form id="form-login-adm" class="mt-6 space-y-4">
+        <div>
+          <label for="login-usuario" class="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
+            Usuário
+          </label>
+          <input
+            type="text"
+            id="login-usuario"
+            required
+            autocomplete="username"
+            placeholder="admin"
+            class="w-full px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-xl focus:outline-none focus:border-[#c8a256]"
+          />
+        </div>
+
+        <div>
+          <label for="login-senha" class="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
+            Senha
+          </label>
+          <input
+            type="password"
+            id="login-senha"
+            required
+            autocomplete="current-password"
+            placeholder="••••••••"
+            class="w-full px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-xl focus:outline-none focus:border-[#c8a256]"
+          />
+        </div>
+
+        <p id="login-erro" class="text-xs font-medium text-red-700 min-h-[16px]"></p>
+
+        <div class="pt-1 flex items-center justify-end gap-2">
+          <button
+            type="button"
+            id="btn-cancelar-login-adm"
+            class="px-4 py-2.5 rounded-xl border border-stone-300 text-xs font-semibold uppercase tracking-wider text-stone-700 hover:bg-stone-200/60 transition-colors cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="px-6 py-2.5 rounded-xl btn-gold text-xs font-bold uppercase tracking-wider cursor-pointer"
+          >
+            Entrar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/dados.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    lucide.createIcons();
+  </script>
+</body>
+</html>

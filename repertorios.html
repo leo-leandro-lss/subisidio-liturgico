@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Repertórios por Tempo Litúrgico — Paróquia de São Sebastião | Garanhuns - PE</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Ícones Lucide -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Estilos personalizados -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="min-h-screen flex flex-col w-full antialiased selection:bg-[#c8a256] selection:text-[#240c10]">
+
+  <!-- ================= NAVEGAÇÃO SUPERIOR ================= -->
+  <header class="sticky top-0 left-0 right-0 w-full z-40 transition-all duration-300 bg-[#240c10]/95 backdrop-blur-md border-b border-white/10">
+    <div class="w-full max-w-7xl mx-auto px-5 md:px-10 h-20 flex items-center justify-between gap-4">
+
+      <!-- Identidade / Brasão -->
+      <a href="index.html" class="flex items-center gap-3.5 group shrink-0">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[#d8b56c] to-[#9b742c] flex items-center justify-center text-[#240c10] shadow-md group-hover:scale-105 transition-transform">
+          <i data-lucide="cross" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="block font-display text-lg md:text-xl font-bold tracking-wider text-[#f6f3ee] leading-none">
+            SÃO SEBASTIÃO
+          </span>
+          <span class="block text-[10px] tracking-[0.28em] uppercase text-[#c8a256] mt-1">
+            Ministério de Música · Garanhuns
+          </span>
+        </div>
+      </a>
+
+      <!-- Links Desktop -->
+      <nav class="hidden md:flex items-center gap-8 text-xs tracking-[0.18em] uppercase font-medium text-[#f6f3ee]/85">
+        <a href="index.html" class="hover:text-[#c8a256] transition-colors">Início</a>
+        <a href="repertorios.html" class="text-[#c8a256] font-semibold">Repertórios</a>
+        <a href="festa-sao-sebastiao.html" class="hover:text-[#c8a256] transition-colors">Festa do Padroeiro</a>
+        <a href="index.html#sobre-paroquia" class="hover:text-[#c8a256] transition-colors">A Paróquia</a>
+        <a href="index.html#ultimas-atualizacoes" class="px-5 py-2.5 rounded-full btn-gold font-semibold text-[11px] tracking-[0.2em]">
+          Atualizações
+        </a>
+      </nav>
+
+      <!-- Atalho Mobile -->
+      <a
+        href="index.html"
+        class="md:hidden px-3.5 py-2 rounded-xl border border-[#f6f3ee]/25 text-xs font-medium uppercase tracking-wider text-[#f6f3ee]/90 inline-flex items-center gap-1.5"
+      >
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+        <span>Início</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- ================= CABEÇALHO DA PÁGINA ================= -->
+  <section class="bg-[#240c10] text-[#f6f3ee] py-14 md:py-20 px-5 md:px-10 border-b border-[#c8a256]/25">
+    <div class="max-w-6xl mx-auto text-center">
+      <p class="text-[11px] md:text-xs tracking-[0.38em] uppercase text-[#c8a256] font-semibold mb-3">
+        <span class="ornament">Ano Litúrgico &middot; Folhas de Canto</span>
+      </p>
+      <h1 class="font-display text-4xl sm:text-5xl md:text-6xl font-semibold text-[#f6f3ee] tracking-tight">
+        Repertórios por <span class="italic font-normal text-[#e3c888]">Tempo Litúrgico</span>
+      </h1>
+      <p class="text-sm md:text-base text-[#f6f3ee]/80 max-w-2xl mx-auto mt-4 leading-relaxed">
+        Filtre por tempo litúrgico ou pesquise por título, momento da celebração, tipo de arquivo ou tom para localizar as cifras e folhas de canto.
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= BUSCA, FILTROS E GRADE ================= -->
+  <main class="flex-1 py-14 md:py-20 px-5 md:px-10">
+    <div class="max-w-6xl mx-auto space-y-10">
+
+      <!-- Barra de Busca e Filtros -->
+      <div class="bg-white rounded-2xl p-5 md:p-6 border border-[#c8a256]/25 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+            <input
+              type="text"
+              id="busca-repertorio"
+              placeholder="Buscar por título, momento litúrgico, tipo ou tom..."
+              class="w-full pl-11 pr-4 py-2.5 text-sm bg-[#f6f3ee]/60 border border-stone-200 rounded-xl focus:outline-none focus:border-[#c8a256]"
+            />
+          </div>
+          <span id="contador-resultados" class="text-xs font-medium uppercase tracking-wider text-stone-500 shrink-0">
+            Carregando...
+          </span>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            data-filtro="todos"
+            class="px-4 py-2 rounded-xl bg-[#240c10] text-white border border-[#240c10] text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
+          >
+            Todos
+          </button>
+          <button
+            type="button"
+            data-filtro="advento"
+            class="px-4 py-2 rounded-xl bg-white text-stone-700 border border-stone-200 hover:border-[#c8a256] text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
+          >
+            Advento
+          </button>
+          <button
+            type="button"
+            data-filtro="natal"
+            class="px-4 py-2 rounded-xl bg-white text-stone-700 border border-stone-200 hover:border-[#c8a256] text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
+          >
+            Natal
+          </button>
+          <button
+            type="button"
+            data-filtro="comum"
+            class="px-4 py-2 rounded-xl bg-white text-stone-700 border border-stone-200 hover:border-[#c8a256] text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
+          >
+            Tempo Comum
+          </button>
+          <button
+            type="button"
+            data-filtro="quaresma"
+            class="px-4 py-2 rounded-xl bg-white text-stone-700 border border-stone-200 hover:border-[#c8a256] text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
+          >
+            Quaresma
+          </button>
+          <button
+            type="button"
+            data-filtro="pascoa"
+            class="px-4 py-2 rounded-xl bg-white text-stone-700 border border-stone-200 hover:border-[#c8a256] text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
+          >
+            Páscoa
+          </button>
+          <button
+            type="button"
+            data-filtro="padroeiro"
+            class="px-4 py-2 rounded-xl bg-white text-stone-700 border border-stone-200 hover:border-[#c8a256] text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
+          >
+            São Sebastião
+          </button>
+        </div>
+      </div>
+
+      <!-- Grade Preenchida pelo js/app.js -->
+      <div id="grid-arquivos" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Preenchido automaticamente pelo js/app.js -->
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ================= RODAPÉ ================= -->
+  <footer class="mt-auto bg-[#240c10] text-[#f6f3ee]/80 py-12 px-5 md:px-10 border-t border-[#c8a256]/20">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6 text-center md:text-left">
+      <div>
+        <p class="font-display text-2xl font-semibold text-[#f6f3ee]">
+          Paróquia de São Sebastião
+        </p>
+        <p class="text-xs tracking-[0.2em] uppercase text-[#c8a256] mt-1">
+          Ministério de Música &middot; Garanhuns - PE
+        </p>
+      </div>
+
+      <div class="text-xs text-[#f6f3ee]/60">
+        <p>© 2026 Ministério de Música — Paróquia de São Sebastião.</p>
+        <p class="mt-1 italic font-display text-sm text-[#c8a256]/80">Ad maiorem Dei gloriam</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/dados.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    lucide.createIcons();
+  </script>
+</body>
+</html>
