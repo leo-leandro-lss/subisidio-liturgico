@@ -31,19 +31,6 @@ const TEMPOS_LITURGICOS = {
   }
 };
 
-const ARQUIVOS_RECENTES = [
-  {
-    "id": 1797623084553,
-    "titulo": "Missa do Dia 24 de Dez",
-    "subtitulo": "Subsídio litúrgico para a celebração.",
-    "tempo": "comum",
-    "tipo": "Folha + Cifras",
-    "data": "18 Dez 2026",
-    "tamanho": "",
-    "tom": "",
-    "arquivoUrl": "",
-    "destaque": true
-  }
-];
+const ARQUIVOS_RECENTES = [];
 
 const AVISOS_ARTIGOS = [];
