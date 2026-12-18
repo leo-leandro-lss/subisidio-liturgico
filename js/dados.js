@@ -31,19 +31,6 @@ const TEMPOS_LITURGICOS = {
   }
 };
 
-const ARQUIVOS_RECENTES = [
-  {
-    "id": 1797623409586,
-    "titulo": "Missa do Dia 24 de Dez",
-    "subtitulo": "Repertório da Missa da Noite",
-    "tempo": "natal",
-    "tipo": "Folha",
-    "data": "26 de Dez de 2026",
-    "tamanho": "",
-    "tom": "",
-    "arquivoUrl": "",
-    "destaque": true
-  }
-];
+const ARQUIVOS_RECENTES = [];
 
 const AVISOS_ARTIGOS = [];
