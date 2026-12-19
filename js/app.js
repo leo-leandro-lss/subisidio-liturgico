@@ -10,6 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const GITHUB_REPO = 'subisidio-liturgico';
   const GITHUB_BRANCH = 'main';
   const GITHUB_DADOS_PATH = 'js/dados.js';
+  const MAX_UPLOAD_BYTES = 15 * 1024 * 1024; // ~15 MB antes do base64
 
   // Credenciais do ADM (usuário + assinatura da senha)
   const ADM_USUARIO = 'leandroadm';
@@ -34,6 +35,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const contadorAvisos = document.getElementById('contador-avisos');
   const bannerParallax = document.querySelector('.hero-bg, .festa-hero-bg');
 
+  // Menu Mobile
+  const btnMenuMobile = document.getElementById('menu-mobile-btn');
+  const menuMobile = document.getElementById('menu-mobile');
+
   // Elementos de Login (index.html)
   const btnAbrirLoginAdm = document.getElementById('btn-abrir-login-adm');
   const modalLoginAdm = document.getElementById('modal-login-adm');
@@ -49,6 +54,15 @@ document.addEventListener('DOMContentLoaded', () => {
   // Modal de leitura de aviso/artigo (index.html)
   const modalLeituraAviso = document.getElementById('modal-leitura-aviso');
   const btnFecharLeituraAviso = document.getElementById('btn-fechar-leitura-aviso');
+
+  // Modal de visualização de PDF / Subsídio (todas as páginas)
+  const modalPreviewPdf = document.getElementById('modal-preview-pdf');
+  const btnFecharPreviewPdf = document.getElementById('btn-fechar-preview-pdf');
+  const previewPdfFrame = document.getElementById('preview-pdf-frame');
+  const previewPdfTitulo = document.getElementById('preview-pdf-titulo');
+  const previewPdfMeta = document.getElementById('preview-pdf-meta');
+  const previewPdfNovaAba = document.getElementById('preview-pdf-nova-aba');
+  const previewPdfDownload = document.getElementById('preview-pdf-download');
 
   // Elementos da Página ADM (admin.html)
   const admBloqueado = document.getElementById('adm-bloqueado');
@@ -95,6 +109,63 @@ document.addEventListener('DOMContentLoaded', () => {
   let filtroAtual = isFestaPadroeiroPage ? 'padroeiro' : 'todos';
   let termoBusca = '';
   let arquivoTemporarioUrl = '';
+  let arquivoSelecionadoFile = null;
+
+  // ================= CONTROLE DO MENU MOBILE =================
+  function definirEstadoMenuMobile(aberto) {
+    if (!btnMenuMobile || !menuMobile) return;
+    menuMobile.classList.toggle('hidden', !aberto);
+    btnMenuMobile.setAttribute('aria-expanded', String(aberto));
+  }
+
+  if (btnMenuMobile && menuMobile) {
+    btnMenuMobile.addEventListener('click', () => {
+      const estaAberto = !menuMobile.classList.contains('hidden');
+      definirEstadoMenuMobile(!estaAberto);
+    });
+
+    menuMobile.querySelectorAll('a, button').forEach((item) => {
+      item.addEventListener('click', () => {
+        definirEstadoMenuMobile(false);
+      });
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 768) {
+        definirEstadoMenuMobile(false);
+      }
+    });
+  }
+
+  function fecharPreviewPdf() {
+    if (!modalPreviewPdf) return;
+    modalPreviewPdf.classList.add('hidden');
+    if (previewPdfFrame) previewPdfFrame.src = '';
+  }
+
+  if (btnFecharPreviewPdf) {
+    btnFecharPreviewPdf.addEventListener('click', fecharPreviewPdf);
+  }
+  if (modalPreviewPdf) {
+    modalPreviewPdf.addEventListener('click', (e) => {
+      if (e.target === modalPreviewPdf) fecharPreviewPdf();
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      definirEstadoMenuMobile(false);
+      if (modalPreviewPdf && !modalPreviewPdf.classList.contains('hidden')) {
+        fecharPreviewPdf();
+      }
+      if (modalLeituraAviso && !modalLeituraAviso.classList.contains('hidden')) {
+        modalLeituraAviso.classList.add('hidden');
+      }
+      if (modalLoginAdm && !modalLoginAdm.classList.contains('hidden')) {
+        fecharModalLogin();
+      }
+    }
+  });
 
   function formatarDataHoje() {
     const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
@@ -134,7 +205,9 @@ document.addEventListener('DOMContentLoaded', () => {
         console.warn('Não foi possível ler subsídios do localStorage.', err);
       }
     }
-    return Array.isArray(ARQUIVOS_RECENTES) ? [...ARQUIVOS_RECENTES] : [];
+    return typeof ARQUIVOS_RECENTES !== 'undefined' && Array.isArray(ARQUIVOS_RECENTES)
+      ? [...ARQUIVOS_RECENTES]
+      : [];
   }
 
   function carregarAvisos() {
@@ -156,6 +229,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let listaArquivos = carregarArquivos();
   let listaAvisos = carregarAvisos();
+
+  function sanitizarNomeArquivo(nome) {
+    return nome
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-zA-Z0-9._-]/g, '-')
+      .replace(/-+/g, '-')
+      .toLowerCase();
+  }
+
+  function arrayBufferParaBase64(buffer) {
+    const bytes = new Uint8Array(buffer);
+    const chunk = 0x8000;
+    let binario = '';
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binario += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binario);
+  }
 
   function gerarConteudoDadosJs() {
     const dadosLimpos = listaArquivos.map(item => {
@@ -202,6 +294,59 @@ document.addEventListener('DOMContentLoaded', () => {
     return token;
   }
 
+  async function enviarArquivoBinarioGitHub(file, caminhoRepo, mensagemCommit) {
+    const token = obterTokenGitHub(true);
+    if (!token) return null;
+
+    const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${caminhoRepo}`;
+    const headers = {
+      'Authorization': `Bearer ${token}`,
+      'Accept': 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      'Content-Type': 'application/json'
+    };
+
+    let shaExistente = undefined;
+    const checkResp = await fetch(`${apiUrl}?ref=${GITHUB_BRANCH}&t=${Date.now()}`, {
+      headers,
+      cache: 'no-store'
+    });
+
+    if (checkResp.status === 401 || checkResp.status === 403) {
+      try { localStorage.removeItem(GITHUB_TOKEN_KEY); } catch {}
+      throw new Error('Token do GitHub inválido ou sem permissão em Contents (Read and write).');
+    }
+
+    if (checkResp.ok) {
+      const info = await checkResp.json();
+      shaExistente = info.sha;
+    } else if (checkResp.status !== 404) {
+      throw new Error(`Erro ao consultar ${caminhoRepo} (${checkResp.status})`);
+    }
+
+    const buffer = await file.arrayBuffer();
+    const base64 = arrayBufferParaBase64(buffer);
+    const body = {
+      message: mensagemCommit,
+      content: base64,
+      branch: GITHUB_BRANCH
+    };
+    if (shaExistente) body.sha = shaExistente;
+
+    const putResp = await fetch(apiUrl, {
+      method: 'PUT',
+      headers,
+      cache: 'no-store',
+      body: JSON.stringify(body)
+    });
+
+    if (!putResp.ok) {
+      const detalhe = await putResp.text();
+      throw new Error(`Falha no upload do arquivo (${putResp.status}): ${detalhe}`);
+    }
+    return caminhoRepo;
+  }
+
   async function sincronizarDadosComGitHub(mensagemCommit) {
     if (!isAdminPage) return false;
 
@@ -220,7 +365,10 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     try {
-      const getResp = await fetch(`${apiUrl}?ref=${GITHUB_BRANCH}`, { headers });
+      const getResp = await fetch(`${apiUrl}?ref=${GITHUB_BRANCH}&t=${Date.now()}`, {
+        headers,
+        cache: 'no-store'
+      });
 
       if (getResp.status === 401 || getResp.status === 403) {
         try { localStorage.removeItem(GITHUB_TOKEN_KEY); } catch {}
@@ -247,6 +395,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const putResp = await fetch(apiUrl, {
         method: 'PUT',
         headers,
+        cache: 'no-store',
         body: JSON.stringify(body)
       });
 
@@ -537,12 +686,21 @@ document.addEventListener('DOMContentLoaded', () => {
     inputArquivoFile.addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) {
+        arquivoSelecionadoFile = null;
         arquivoTemporarioUrl = '';
         return;
       }
+      if (file.size > MAX_UPLOAD_BYTES) {
+        alert('Arquivo muito grande para envio direto pela API do GitHub (limite sugerido: 15 MB).');
+        inputArquivoFile.value = '';
+        arquivoSelecionadoFile = null;
+        arquivoTemporarioUrl = '';
+        return;
+      }
+      arquivoSelecionadoFile = file;
       arquivoTemporarioUrl = URL.createObjectURL(file);
-      if (inputArquivoUrl && !inputArquivoUrl.value) {
-        inputArquivoUrl.value = `assets/subsidios/${file.name}`;
+      if (inputArquivoUrl) {
+        inputArquivoUrl.value = `assets/subsidios/${sanitizarNomeArquivo(file.name)}`;
       }
     });
   }
@@ -557,6 +715,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (checkboxTemTom) checkboxTemTom.checked = true;
     atualizarEstadoCampoTom();
     arquivoTemporarioUrl = '';
+    arquivoSelecionadoFile = null;
     if (tituloFormSubsidio) tituloFormSubsidio.textContent = 'Adicionar Novo Subsídio';
     if (textoBtnSubsidio) textoBtnSubsidio.textContent = 'Adicionar Subsídio';
     if (btnCancelarEdicaoSubsidio) btnCancelarEdicaoSubsidio.classList.add('hidden');
@@ -580,6 +739,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('adm-data').value = item.data || formatarDataHoje();
     if (inputArquivoUrl) inputArquivoUrl.value = item.arquivoUrl || '';
     arquivoTemporarioUrl = '';
+    arquivoSelecionadoFile = null;
 
     if (checkboxTemTom) {
       checkboxTemTom.checked = temTom;
@@ -613,6 +773,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (!titulo) return;
 
+      let arquivoUrlFinal = urlDigitada;
+
+      if (arquivoSelecionadoFile) {
+        const destino = urlDigitada && urlDigitada.startsWith('assets/')
+          ? urlDigitada
+          : `assets/subsidios/${sanitizarNomeArquivo(arquivoSelecionadoFile.name)}`;
+        try {
+          if (admFeedback) admFeedback.textContent = `Enviando arquivo "${arquivoSelecionadoFile.name}" ao GitHub...`;
+          const enviado = await enviarArquivoBinarioGitHub(
+            arquivoSelecionadoFile,
+            destino,
+            `Upload subsidio: ${destino}`
+          );
+          if (enviado) {
+            arquivoUrlFinal = enviado;
+          } else {
+            arquivoUrlFinal = arquivoTemporarioUrl || urlDigitada;
+          }
+        } catch (err) {
+          console.error('Erro no upload do arquivo:', err);
+          alert(`Não foi possível enviar o arquivo "${arquivoSelecionadoFile.name}" ao GitHub.\n\nDetalhe: ${err.message}`);
+          if (admFeedback) admFeedback.textContent = 'Erro ao enviar o arquivo ao GitHub.';
+          return;
+        }
+      }
+
       if (idEmEdicao) {
         const idx = listaArquivos.findIndex(a => String(a.id) === String(idEmEdicao));
         if (idx !== -1) {
@@ -624,7 +810,7 @@ document.addEventListener('DOMContentLoaded', () => {
             tipo,
             data,
             tom,
-            arquivoUrl: arquivoTemporarioUrl || urlDigitada
+            arquivoUrl: arquivoUrlFinal
           };
         }
         salvarArquivosLocal();
@@ -651,7 +837,7 @@ document.addEventListener('DOMContentLoaded', () => {
         data,
         tamanho: '',
         tom,
-        arquivoUrl: arquivoTemporarioUrl || urlDigitada,
+        arquivoUrl: arquivoUrlFinal,
         destaque: true
       };
 
@@ -854,7 +1040,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!confirm('Sincronizar com os dados oficiais atualmente publicados no GitHub?')) return;
       localStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem(AVISOS_STORAGE_KEY);
-      listaArquivos = Array.isArray(ARQUIVOS_RECENTES) ? [...ARQUIVOS_RECENTES] : [];
+      listaArquivos = typeof ARQUIVOS_RECENTES !== 'undefined' && Array.isArray(ARQUIVOS_RECENTES)
+        ? [...ARQUIVOS_RECENTES]
+        : [];
       listaAvisos = typeof AVISOS_ARTIGOS !== 'undefined' && Array.isArray(AVISOS_ARTIGOS)
         ? [...AVISOS_ARTIGOS]
         : [];
@@ -888,8 +1076,14 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
+    const temposMap = typeof TEMPOS_LITURGICOS !== 'undefined' ? TEMPOS_LITURGICOS : {};
+
     gridArquivos.innerHTML = filtrados.map((item, idx) => {
-      const tempoInfo = TEMPOS_LITURGICOS[item.tempo] || TEMPOS_LITURGICOS.comum;
+      const tempoInfo = temposMap[item.tempo] || temposMap.comum || {
+        nome: item.tempo || 'Tempo Comum',
+        corHex: '#2f6f4e',
+        badgeBg: 'bg-emerald-50 text-emerald-900 border-emerald-200'
+      };
       const temBordaDourada = item.tempo === 'natal' || item.tempo === 'pascoa';
       const tomValido = item.tom && item.tom.trim();
       const badgeTom = tomValido
@@ -989,7 +1183,7 @@ document.addEventListener('DOMContentLoaded', () => {
         : '';
 
       return `
-        <article style="transition-delay: ${Math.min((idx % 2) * 90, 180)}ms" class="bg-white reveal-item is-visible rounded-2xl p-7 border border-[#c8a256]/25 shadow-sm flex flex-col justify-between">
+        <article style="transition-delay: ${Math.min((idx % 2) * 90, 180)}ms" class="bg-white reveal-item is-visible rounded-2xl p-6 sm:p-7 border border-[#c8a256]/25 shadow-sm flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between gap-2 mb-3">
               <span class="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#b58d3d]">
@@ -1009,13 +1203,13 @@ document.addEventListener('DOMContentLoaded', () => {
             </p>
           </div>
 
-          <div class="mt-6 pt-4 border-t border-stone-100 flex items-center justify-between">
+          <div class="mt-6 pt-4 border-t border-stone-100 flex items-center justify-between gap-2">
             <span class="text-xs text-stone-500">Por <strong class="text-stone-700">${aviso.autor || 'Ministério de Música'}</strong></span>
             ${!isAdminPage ? `
               <button
                 type="button"
                 onclick="abrirAvisoCompleto(${aviso.id})"
-                class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#b58d3d] hover:text-[#240c10] transition-colors cursor-pointer"
+                class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#b58d3d] hover:text-[#240c10] transition-colors shrink-0 cursor-pointer"
               >
                 <span>Ler na íntegra</span>
                 <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
@@ -1058,18 +1252,35 @@ document.addEventListener('DOMContentLoaded', () => {
   window.abrirPreview = (id) => {
     const item = buscarItemPorId(id);
     if (!item) return;
-    if (item.arquivoUrl) {
+
+    const temposMap = typeof TEMPOS_LITURGICOS !== 'undefined' ? TEMPOS_LITURGICOS : {};
+    const tempoNome = temposMap[item.tempo]?.nome || item.tempo;
+
+    if (!item.arquivoUrl) {
+      const linhaTom = item.tom && item.tom.trim() ? `\nTom: ${item.tom}` : '';
+      alert(`Subsídio: "${item.titulo}"\nTempo Litúrgico: ${tempoNome}${linhaTom}\n\n(Nenhum link/arquivo informado ainda.)`);
+      return;
+    }
+
+    if (!modalPreviewPdf || !previewPdfFrame) {
       window.open(item.arquivoUrl, '_blank', 'noopener,noreferrer');
       return;
     }
-    const linhaTom = item.tom && item.tom.trim() ? `\nTom: ${item.tom}` : '';
-    alert(`Subsídio: "${item.titulo}"\nTempo Litúrgico: ${TEMPOS_LITURGICOS[item.tempo]?.nome || item.tempo}${linhaTom}\n\n(Nenhum link/arquivo informado ainda.)`);
+
+    const tomTexto = item.tom && item.tom.trim() ? ` · Tom: ${item.tom}` : '';
+    if (previewPdfTitulo) previewPdfTitulo.textContent = item.titulo || 'Subsídio';
+    if (previewPdfMeta) previewPdfMeta.textContent = `${tempoNome} · ${item.tipo || 'Arquivo'}${tomTexto}`;
+    if (previewPdfNovaAba) previewPdfNovaAba.href = item.arquivoUrl;
+    if (previewPdfDownload) previewPdfDownload.href = item.arquivoUrl;
+
+    previewPdfFrame.src = item.arquivoUrl;
+    modalPreviewPdf.classList.remove('hidden');
   };
 
   window.baixarArquivo = (id) => {
     const item = buscarItemPorId(id);
     if (!item) return;
-    if (item.arquivoUrl) {
+    if (item.arquivoUrl && !item.arquivoUrl.startsWith('blob:')) {
       const a = document.createElement('a');
       a.href = item.arquivoUrl;
       a.download = '';
